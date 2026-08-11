@@ -76,7 +76,10 @@
         .results p {
             margin: 2px 0;
         }
-
+         #tipAmount,
+        #totalAmount {
+            font-weight: 700;
+        }
         .error {
             min-height: 11px;
             color: red;
@@ -106,22 +109,24 @@
 
         <label for="billAmount">Bill Amount</label>
         <input
-            type="number"
+            type="text"
+            inputmode="decimal"
             id="billAmount"
             placeholder="Enter bill amount"
             min="0"
             step="0.01"
-            oninput="limitDecimalPlaces(this)"
+            oninput="formatNumberInput(this)"
         >
 
         <label for="tipPercentage">Tip Percentage</label>
         <input
-            type="number"
+            type="text"
+            inputmode="decimal"
             id="tipPercentage"
             placeholder="Enter tip percentage"
             min="0"
             step="0.01"
-            oninput="limitDecimalPlaces(this)"
+            oninput="formatNumberInput(this)"
         >
 
         <button type="button" onclick="calculateTip()">
@@ -138,23 +143,40 @@
 
     <script>
         
-        function limitDecimalPlaces(input) {
-            const value = input.value;
-            if (value.includes(".")) {
-                const decimalPart = value.split(".")[1];
-                if (decimalPart.length > 2) {
-                    input.value = value.slice(0, value.length - (decimalPart.length - 2));
-                }
-            }
-        }
+        function formatNumberInput(input) {
+         let value = input.value.replace(/,/g, "");
+
+             value = value.replace(/[^0-9.]/g, "");
+
+         let parts = value.split(".");
+
+             if (parts.length > 2) {
+             value = parts[0] + "." + parts.slice(1).join("");
+             parts = value.split(".");
+    }
+
+         let wholeNumber = parts[0];
+         let decimalPart = parts[1] || "";
+
+             if (decimalPart.length > 2) {
+                 decimalPart = decimalPart.slice(0, 2);
+    }
+
+          wholeNumber = wholeNumber.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+             input.value =
+                value.includes(".")
+                 ? wholeNumber + "." + decimalPart
+                 : wholeNumber;
+}
 
         function calculateTip() {
             const billAmount = parseFloat(
-                document.getElementById("billAmount").value
+                document.getElementById("billAmount").value.replace(/,/g, "")
             );
 
             const tipPercentage = parseFloat(
-                document.getElementById("tipPercentage").value
+                document.getElementById("tipPercentage").value.replace(/,/g, "")
             );
 
             const errorMessage =
@@ -169,11 +191,9 @@
                 errorMessage.textContent =
                     "Please enter valid positive numbers.";
 
-                document.getElementById("tipAmount").textContent =
-                    "$0.00";
+                document.getElementById("tipAmount").textContent = "$0.00";
 
-                document.getElementById("totalAmount").textContent =
-                    "$0.00";
+                document.getElementById("totalAmount").textContent = "$0.00";
 
                 return;
             }
@@ -187,10 +207,16 @@
                 billAmount + tipAmount;
 
             document.getElementById("tipAmount").textContent =
-                "$" + tipAmount.toFixed(2);
+                 tipAmount.toLocaleString("en-US", {
+                     style: "currency",
+                     currency: "USD"
+                 });
 
             document.getElementById("totalAmount").textContent =
-                "$" + totalAmount.toFixed(2);
+                totalAmount.toLocaleString("en-US", {
+                    style: "currency",
+                    currency: "USD"
+                });
         }
     </script>
 </body>
